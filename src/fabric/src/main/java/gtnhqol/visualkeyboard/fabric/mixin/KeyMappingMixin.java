@@ -18,6 +18,7 @@ import java.util.Map;
 /**
  * Ctrl, Shift and Alt combos as GTNH's Controlling adds them to 1.7.10 (mixins/early/MixinKeyBinding.java).
  */
+// Keep the mixin's own type out of method signatures: Fabric Loader before 0.19 crashes on it.
 @Mixin(KeyMapping.class)
 public abstract class KeyMappingMixin implements ComboKey {
 
@@ -46,11 +47,6 @@ public abstract class KeyMappingMixin implements ComboKey {
         visualkeyboard$combo = combo;
     }
 
-    @Unique
-    private static KeyMappingMixin visualkeyboard$of(KeyMapping mapping) {
-        return (KeyMappingMixin) (Object) mapping;
-    }
-
     /**
      * Whether a press of this binding's key is meant for it. A binding with a modifier needs it held; one without stays
      * quiet while another on the same key has its modifier held, unless the key is a modifier itself.
@@ -60,7 +56,7 @@ public abstract class KeyMappingMixin implements ComboKey {
         if (visualkeyboard$combo != Combo.NONE) return visualkeyboard$combo.isDown();
         if (Combo.of(key.getName()) != Combo.NONE) return true;
         for (KeyMapping other : ALL.values()) {
-            KeyMappingMixin sibling = visualkeyboard$of(other);
+            KeyMappingMixin sibling = (KeyMappingMixin) (Object) other;
             if (sibling != this && sibling.key.equals(key) && sibling.visualkeyboard$combo != Combo.NONE
                     && sibling.visualkeyboard$combo.isDown()) {
                 return false;
@@ -73,7 +69,7 @@ public abstract class KeyMappingMixin implements ComboKey {
     @Inject(method = "click", at = @At("HEAD"), cancellable = true)
     private static void visualkeyboard$click(InputConstants.Key input, CallbackInfo ci) {
         for (KeyMapping mapping : ALL.values()) {
-            KeyMappingMixin binding = visualkeyboard$of(mapping);
+            KeyMappingMixin binding = (KeyMappingMixin) (Object) mapping;
             if (binding.key.equals(input) && binding.visualkeyboard$takesPress()) binding.clickCount++;
         }
         ci.cancel();
@@ -82,7 +78,7 @@ public abstract class KeyMappingMixin implements ComboKey {
     @Inject(method = "set", at = @At("HEAD"), cancellable = true)
     private static void visualkeyboard$set(InputConstants.Key input, boolean held, CallbackInfo ci) {
         for (KeyMapping mapping : ALL.values()) {
-            KeyMappingMixin binding = visualkeyboard$of(mapping);
+            KeyMappingMixin binding = (KeyMappingMixin) (Object) mapping;
             if (binding.key.equals(input)) binding.setDown(held && binding.visualkeyboard$takesPress());
         }
         ci.cancel();
@@ -92,7 +88,7 @@ public abstract class KeyMappingMixin implements ComboKey {
     @Inject(method = "setAll", at = @At("TAIL"))
     private static void visualkeyboard$setAll(CallbackInfo ci) {
         for (KeyMapping mapping : ALL.values()) {
-            KeyMappingMixin binding = visualkeyboard$of(mapping);
+            KeyMappingMixin binding = (KeyMappingMixin) (Object) mapping;
             if (mapping.isDown() && !binding.visualkeyboard$takesPress()) binding.setDown(false);
         }
     }
@@ -123,7 +119,7 @@ public abstract class KeyMappingMixin implements ComboKey {
 
     @Inject(method = "same", at = @At("RETURN"), cancellable = true)
     private void visualkeyboard$same(KeyMapping other, CallbackInfoReturnable<Boolean> cir) {
-        if (visualkeyboard$combo != visualkeyboard$of(other).visualkeyboard$combo) cir.setReturnValue(false);
+        if (visualkeyboard$combo != ((KeyMappingMixin) (Object) other).visualkeyboard$combo) cir.setReturnValue(false);
     }
 
     @Inject(method = "getTranslatedKeyMessage", at = @At("RETURN"), cancellable = true)

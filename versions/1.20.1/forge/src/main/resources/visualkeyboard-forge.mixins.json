@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "gtnhqol.visualkeyboard.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "visualkeyboard.refmap.json",
+  "client": [
+    "ScreenMixin",
+    "AbstractWidgetMixin",
+    "KeyBindsScreenAccessor",
+    "ControllingSearchMixin",
+    "ControllingEntryMixin",
+    "ControllingCategoryMixin",
+    "SelectionListAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

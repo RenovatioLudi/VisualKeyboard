@@ -76,6 +76,10 @@ loom {
 }
 //#endif
 
+// Compile against this older Mixin on purpose. Newer ones write @Redirect in a form that MixinExtras before 0.5.5
+// cannot read, so the jar would crash on older loader versions.
+configurations.compileClasspath.resolutionStrategy.force 'net.fabricmc:sponge-mixin:0.15.4+mixin.0.8.7'
+
 dependencies {
     //#if <=1.21.1
     minecraft "com.mojang:minecraft:${minecraft_version}"

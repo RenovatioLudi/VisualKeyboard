@@ -1,0 +1,12 @@
+{
+  "visualkeyboard.title": "Visual Keyboard",
+  "visualkeyboard.hint": "Click a key to bind. Click outside to bind a mouse button.",
+  "visualkeyboard.modifier": "Modifier",
+  "visualkeyboard.main": "Main",
+  "visualkeyboard.numpad": "Numpad",
+  "visualkeyboard.aux": "Aux",
+  "visualkeyboard.keymap": "Key Map",
+  "visualkeyboard.category": "Category",
+  "visualkeyboard.key": "Key",
+  "visualkeyboard.search": "Search"
+}

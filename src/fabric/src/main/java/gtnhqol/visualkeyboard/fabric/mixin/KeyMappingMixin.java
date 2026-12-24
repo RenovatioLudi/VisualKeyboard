@@ -65,9 +65,30 @@ public abstract class KeyMappingMixin implements ComboKey {
         return true;
     }
 
-    // The game gives a key to one binding only; every binding on it gets it here.
+    /**
+     * Whether the game would get a press of this key wrong: a binding on it has a modifier, or, up to 1.21.1, it has more
+     * than one binding and the game tells only one of them. Every other press is left to the game, along with whatever
+     * other mods add to its handling.
+     */
+    @Unique
+    private static boolean visualkeyboard$needed(InputConstants.Key input) {
+        int bindings = 0;
+        for (KeyMapping mapping : ALL.values()) {
+            KeyMappingMixin binding = (KeyMappingMixin) (Object) mapping;
+            if (!binding.key.equals(input)) continue;
+            if (binding.visualkeyboard$combo != Combo.NONE) return true;
+            bindings++;
+        }
+        //#if <=1.21.1
+        return bindings > 1;
+        //#else
+        return false;
+        //#endif
+    }
+
     @Inject(method = "click", at = @At("HEAD"), cancellable = true)
     private static void visualkeyboard$click(InputConstants.Key input, CallbackInfo ci) {
+        if (!visualkeyboard$needed(input)) return;
         for (KeyMapping mapping : ALL.values()) {
             KeyMappingMixin binding = (KeyMappingMixin) (Object) mapping;
             if (binding.key.equals(input) && binding.visualkeyboard$takesPress()) binding.clickCount++;
@@ -77,6 +98,7 @@ public abstract class KeyMappingMixin implements ComboKey {
 
     @Inject(method = "set", at = @At("HEAD"), cancellable = true)
     private static void visualkeyboard$set(InputConstants.Key input, boolean held, CallbackInfo ci) {
+        if (!visualkeyboard$needed(input)) return;
         for (KeyMapping mapping : ALL.values()) {
             KeyMappingMixin binding = (KeyMappingMixin) (Object) mapping;
             if (binding.key.equals(input)) binding.setDown(held && binding.visualkeyboard$takesPress());

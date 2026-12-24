@@ -30,7 +30,7 @@ Forge and NeoForge have Ctrl, Shift and Alt combos built in. Fabric does not, so
 Controlling does. Hold a modifier while binding, and the binding shows as `Ctrl + X`. Combos are saved in
 `config/visualkeyboard-combos.txt`.
 
-The Fabric build cannot be installed together with Amecs, because both change how every binding receives keys.
+The Fabric build cannot be installed together with Amecs, because both change how bindings receive keys.
 
 ## What is not the same as GTNH
 - Controlling's screen is laid out differently now, so **Key Map** and the two boxes have their own row above the bottom

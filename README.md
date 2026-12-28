@@ -1,5 +1,7 @@
 # Visual Keyboard
 
+[![CurseForge downloads](https://cf.way2muchnoise.eu/1896144.svg)](https://www.curseforge.com/minecraft/mc-mods/visual-keyboard-modern)
+
 An add-on for [Controlling](https://www.curseforge.com/minecraft/mc-mods/controlling) with the on-screen keyboard and
 the search extras from GT New Horizons' fork of it, for Minecraft 1.20.1 (Forge, Fabric) and 1.21.1, 26.1.2, 26.2, 26.3
 and 26.4 (NeoForge, Fabric). It is a port of GTNewHorizons/Controlling at tag 2.2.4. Not affiliated with the GTNH team.

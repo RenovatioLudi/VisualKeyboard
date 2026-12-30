@@ -2,7 +2,7 @@
 
 Visual Keyboard is adapted from the two projects below.
 
-## Controlling (GTNewHorizons fork, tag 2.2.4)
+## Controlling (GTNewHorizons fork, tag 2.2.7)
 
 The keyboard, its two buttons, the search boxes and highlighting, and the Fabric combo keys follow Controlling's code.
 

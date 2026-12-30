@@ -4,6 +4,10 @@ import com.mojang.blaze3d.platform.InputConstants;
 import gtnhqol.visualkeyboard.Combo;
 import gtnhqol.visualkeyboard.fabric.ComboKey;
 import net.minecraft.client.KeyMapping;
+//#if >1.21.1
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+//#endif
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -30,6 +34,9 @@ public abstract class KeyMappingMixin implements ComboKey {
 
     @Shadow
     private int clickCount;
+
+    @Shadow
+    private boolean isDown;
 
     @Shadow
     public abstract void setDown(boolean down);
@@ -126,6 +133,46 @@ public abstract class KeyMappingMixin implements ComboKey {
             clickCount = 0;
             cir.setReturnValue(false);
         }
+    }
+
+    // Screens ask a binding whether an event is its key (closing the inventory, dropping from a slot). GTNH 2.2.7 hides
+    // the key from such checks while the modifiers held are not the binding's (MixinKeyBinding.java, getKeyCode).
+    //#if <=1.21.1
+    @Inject(method = "matches(II)Z", at = @At("RETURN"), cancellable = true)
+    private void visualkeyboard$matches(int keysym, int scancode, CallbackInfoReturnable<Boolean> cir) {
+        visualkeyboard$quiet(cir);
+    }
+
+    @Inject(method = "matchesMouse(I)Z", at = @At("RETURN"), cancellable = true)
+    private void visualkeyboard$matchesMouse(int button, CallbackInfoReturnable<Boolean> cir) {
+        visualkeyboard$quiet(cir);
+    }
+    //#else
+    @Inject(method = "matches(Lnet/minecraft/client/input/KeyEvent;)Z", at = @At("RETURN"), cancellable = true)
+    private void visualkeyboard$matches(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+        visualkeyboard$quiet(cir);
+    }
+
+    @Inject(method = "matchesMouse(Lnet/minecraft/client/input/MouseButtonEvent;)Z", at = @At("RETURN"),
+            cancellable = true)
+    private void visualkeyboard$matchesMouse(MouseButtonEvent event, CallbackInfoReturnable<Boolean> cir) {
+        visualkeyboard$quiet(cir);
+    }
+    //#endif
+
+    // 26.2 added a third check, which full screen, screenshot and the like go through.
+    //#if >=26.2
+    @Inject(method = "matches(Lcom/mojang/blaze3d/platform/InputConstants$Key;)Z", at = @At("RETURN"),
+            cancellable = true)
+    private void visualkeyboard$matchesKey(InputConstants.Key input, CallbackInfoReturnable<Boolean> cir) {
+        visualkeyboard$quiet(cir);
+    }
+    //#endif
+
+    /** A binding already down still answers, so that its release is seen. */
+    @Unique
+    private void visualkeyboard$quiet(CallbackInfoReturnable<Boolean> cir) {
+        if (cir.getReturnValueZ() && !isDown && !visualkeyboard$takesPress()) cir.setReturnValue(false);
     }
 
     // A new key starts without a modifier, so Reset and Reset All put both back.

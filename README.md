@@ -4,12 +4,13 @@
 
 An add-on for [Controlling](https://www.curseforge.com/minecraft/mc-mods/controlling) with the on-screen keyboard and
 the search extras from GT New Horizons' fork of it, for Minecraft 1.20.1 (Forge, Fabric) and 1.21.1, 26.1.2, 26.2, 26.3
-and 26.4 (NeoForge, Fabric). It is a port of GTNewHorizons/Controlling at tag 2.2.4. Not affiliated with the GTNH team.
+and 26.4 (NeoForge, Fabric). It is a port of GTNewHorizons/Controlling at tag 2.2.7. Not affiliated with the GTNH team.
 You need Controlling and its library, Searchables. It is a client mod and a server does not need it.
 
 ## Guide
 Open Options > Controls > Key Binds and press **Key Map**. The keyboard draws every key in the colour of what is on it:
-green for one binding, red for two or more. Hover a key to see which bindings those are.
+green for one binding, red for two or more. Hover a key to see which bindings those are. On 26.1.2 and newer the F3
+shortcuts in the Debug category do not count towards red.
 
 - Click a bound key to jump to its first binding in the list.
 - Each binding has a small keyboard button. Press it, then click a key to bind it. Clicking outside the panel binds that

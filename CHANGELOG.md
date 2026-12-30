@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+- The Numpad page matches the newest GTNH keyboard: it has a 0 key, and + and Enter are two keys tall.
+- On 26.1.2 and newer, the game's F3 shortcuts no longer turn their keys red.
+- On Fabric, a binding with Ctrl, Shift or Alt no longer acts on its key alone inside screens. For example, an
+  inventory key bound to Ctrl + E no longer closes the inventory on plain E.
+
 ## 0.1.2
 - On Fabric, Visual Keyboard no longer takes over every key press, so other mods' key handling keeps working. It still
   does for a key with a Ctrl, Shift or Alt combo on it, and up to Minecraft 1.21.1 for a key that more than one binding

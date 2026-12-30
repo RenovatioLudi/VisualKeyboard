@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * The keyboard's panel: which keys each page has and where everything sits, in GUI pixels, computed as in
- * GuiVisualKeyboard.java:157-459.
+ * GuiVisualKeyboard.java:157-483 (tag 2.2.7).
  */
 final class Panel {
 
@@ -29,8 +29,8 @@ final class Panel {
         }
     }
 
-    /** A key: the saved name it binds, GTNH's label for it, and its width in units. */
-    record KeyDef(String name, String label, double units) {
+    /** A key: the saved name it binds, GTNH's label for it, and its width and height in units. */
+    record KeyDef(String name, String label, double units, int rows) {
     }
 
     record PlacedKey(KeyDef def, Rect rect) {
@@ -76,7 +76,9 @@ final class Panel {
             int y = top + 57 + row * (keyHeight + gap);
             for (KeyDef key : rows[row]) {
                 int keyWidth = Math.max(10, (int) Math.round(unit * key.units + gap * (key.units - 1.0)));
-                keys.add(new PlacedKey(key, new Rect(x, y, keyWidth, keyHeight)));
+                // a two-row key also covers the gap between the rows
+                int tall = keyHeight * key.rows + gap * (key.rows - 1);
+                keys.add(new PlacedKey(key, new Rect(x, y, keyWidth, tall)));
                 x += keyWidth + gap;
             }
         }
@@ -100,7 +102,11 @@ final class Panel {
     }
 
     private static KeyDef key(String name, String label, double units) {
-        return new KeyDef("key.keyboard." + name, label, units);
+        return new KeyDef("key.keyboard." + name, label, units, 1);
+    }
+
+    private static KeyDef tall(String name, String label) {
+        return new KeyDef("key.keyboard." + name, label, 1, 2);
     }
 
     private static final KeyDef[][] MAIN = {
@@ -128,11 +134,11 @@ final class Panel {
         {key("num.lock", "Num"), key("keypad.divide", "KEYPAD /"), key("keypad.multiply", "KEYPAD *"),
             key("keypad.subtract", "KEYPAD -")},
         {key("keypad.7", "KEYPAD 7"), key("keypad.8", "KEYPAD 8"), key("keypad.9", "KEYPAD 9"),
-            key("keypad.add", "KEYPAD +")},
-        {key("keypad.4", "KEYPAD 4"), key("keypad.5", "KEYPAD 5"), key("keypad.6", "KEYPAD 6"),
-            key("keypad.enter", "Enter")},
+            tall("keypad.add", "KEYPAD +")},
+        {key("keypad.4", "KEYPAD 4"), key("keypad.5", "KEYPAD 5"), key("keypad.6", "KEYPAD 6")},
         {key("keypad.1", "KEYPAD 1"), key("keypad.2", "KEYPAD 2"), key("keypad.3", "KEYPAD 3"),
-            key("keypad.decimal", "KEYPAD DECIMAL")},
+            tall("keypad.enter", "Enter")},
+        {key("keypad.0", "KEYPAD 0", 2), key("keypad.decimal", "KEYPAD DECIMAL")},
     };
 
     private static final KeyDef[][] AUX = {

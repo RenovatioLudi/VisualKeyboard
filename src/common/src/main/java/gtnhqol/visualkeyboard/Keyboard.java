@@ -38,7 +38,7 @@ import java.util.Set;
 
 /**
  * The keyboard of one Controlling screen: its state, what it draws and what clicks and keys do, and the two search boxes
- * to tick. The behaviour follows GuiVisualKeyboard.java and GuiNewControls.java of GTNH's Controlling 2.2.4. A selected
+ * to tick. The behaviour follows GuiVisualKeyboard.java and GuiNewControls.java of GTNH's Controlling 2.2.7. A selected
  * binding is the screen's own {@code selectedKey}.
  */
 public final class Keyboard {
@@ -364,6 +364,22 @@ public final class Keyboard {
         return found;
     }
 
+    /**
+     * Whether two of a key's bindings get in each other's way. Since 26.1 the game lists its F3 shortcuts as bindings.
+     * They only act with F3 held, and GTNH, where they are not bindings, leaves those keys green. The debug overlay's own
+     * binding acts alone, so it counts like any other.
+     */
+    private static boolean clash(List<KeyMapping> bindings) {
+        //#if <=1.21.1
+        return bindings.size() > 1;
+        //#else
+        KeyMapping overlay = Minecraft.getInstance().options.keyDebugOverlay;
+        return bindings.stream()
+                .filter(mapping -> mapping == overlay || mapping.getCategory() != KeyMapping.Category.DEBUG)
+                .count() > 1;
+        //#endif
+    }
+
     private static boolean disabled(Panel.KeyDef key, Combo shown) {
         return shown != Combo.NONE && shown.matches(key.name());
     }
@@ -595,8 +611,8 @@ public final class Keyboard {
             int color;
             if (disabled) color = DISABLED;
             else if (isSelected(key.def(), shown)) color = SELECTED;
-            else if (bindings.size() > 1) color = CONFLICT;
-            else if (bindings.size() == 1) color = BOUND;
+            else if (clash(bindings)) color = CONFLICT;
+            else if (!bindings.isEmpty()) color = BOUND;
             else color = hover ? HOVER : NORMAL;
             box(gfx, rect, color);
             centered(gfx, label(key.def()), rect, disabled ? MUTED : TEXT);
